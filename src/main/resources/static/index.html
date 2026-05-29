@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCreaption - Giriş</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --card: #14141f;
+            --primary: #bb86fc;
+            --secondary: #03dac6;
+            --text: #f5f5f7;
+            --primary-glow: rgba(187, 134, 252, 0.2);
+        }
+
+        body { 
+            font-family: 'SF Pro Display', -apple-system, 'Segoe UI', sans-serif; 
+            background: radial-gradient(circle at 50% 0%, #1c1530 0%, var(--bg) 70%);
+            color: var(--text); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .login-card { 
+            background: var(--card); 
+            padding: 2.5rem; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+            width: 360px; 
+            text-align: center; 
+            border: 1px solid rgba(255,255,255,0.05);
+            border-top: 5px solid var(--primary);
+        }
+
+        h2 { 
+            color: var(--primary); 
+            margin: 0 0 5px 0; 
+            font-size: 2.2rem; 
+            font-weight: 900;
+            letter-spacing: 2px;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, #fff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p { 
+            color: #9aa0a6; 
+            font-size: 0.9rem; 
+            margin-bottom: 25px; 
+            font-weight: 500;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 10px 0; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.08); 
+            background: #2c2c35; 
+            color: white; 
+            box-sizing: border-box; 
+            outline: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        input:focus { 
+            border-color: var(--primary); 
+            background: #33333d;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            background: linear-gradient(135deg, var(--secondary) 0%, #00bfa5 100%); 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 1rem;
+            color: #0a0a0f;
+            margin-top: 10px;
+            transition: 0.3s; 
+            box-shadow: 0 5px 15px rgba(3, 218, 198, 0.2);
+        }
+
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(3, 218, 198, 0.4);
+        }
+
+        .links { 
+            margin-top: 25px; 
+            font-size: 0.85rem; 
+            color: #555;
+        }
+
+        .links a { 
+            color: var(--primary); 
+            text-decoration: none; 
+            margin: 0 8px; 
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .links a:hover { 
+            text-decoration: underline; 
+            color: #9965f4;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>FitCreaption</h2>
+        <p>Hedefine Odaklan!</p>
+        
+        <input type="text" id="username" placeholder="Kullanıcı Adı">
+        <input type="password" id="password" placeholder="Şifre">
+        
+        <button onclick="login()">GİRİŞ YAP</button>
+        
+        <div class="links">
+            <a href="register.html">Kayıt Ol</a>
+            <span>•</span>
+            <a href="forgot-password.html">Şifremi Unuttum</a>
+        </div>
+    </div>
+
+    <script>
+async function login() {
+    // Giriş yaparken eski kalıntıları kökten temizliyoruz
+    localStorage.clear();
+
+    const userVal = document.getElementById('username').value;
+    const passVal = document.getElementById('password').value;
+
+    if(!userVal || !passVal) {
+        alert("Lütfen tüm alanları doldurun!");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/users/login?username=${userVal}&password=${passVal}`, {
+            method: 'POST'
+        });
+
+        const result = await response.text();
+
+        if (result.includes("Giriş Başarılı")) {
+            localStorage.setItem('loggedUser', userVal);
+            
+            // Gelen cevabın içindeki rol metnini büyük/küçük harf duyarsız kontrol ediyoruz
+            const upperResult = result.toUpperCase();
+
+            if (upperResult.includes("OWNER")) {
+                localStorage.setItem('userRole', 'OWNER');
+                window.location.href = "admin.html";
+            } else if (upperResult.includes("PT")) {
+                localStorage.setItem('userRole', 'PT');
+                window.location.href = "admin.html";
+            } else {
+                localStorage.setItem('userRole', 'USER');
+                window.location.href = "dashboard.html";
+            }
+        } else {
+            alert(result);
+        }
+    } catch (error) {
+        console.error("Giriş hatası:", error);
+        alert("Sunucuya bağlanılamadı!");
+    }
+}
+    </script>
+</body>
+</html>

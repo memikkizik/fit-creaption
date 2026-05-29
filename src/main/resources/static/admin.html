@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCreaption :: Sistem Kontrol Merkezi</title>
+    <style>
+        :root {
+            --bg-deep: #0a0a0f;
+            --panel-bg: #14141f;
+            --accent-primary: #bb86fc; 
+            --accent-secondary: #03dac6; 
+            --danger: #ff5252; 
+            --text-main: #f5f5f7;
+            --text-muted: #7e858c;
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1c1530 0%, var(--bg-deep) 70%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .admin-layout {
+            width: 100%;
+            max-width: 1350px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            background: rgba(20, 20, 31, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            border: 1px solid var(--glass-border);
+            border-left: 5px solid var(--accent-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        h1 { 
+            margin: 0; 
+            font-size: 1.5rem; 
+            font-weight: 900; 
+            letter-spacing: 2px; 
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #fff 100%);
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-btn { 
+            text-decoration: none; 
+            color: var(--text-muted); 
+            font-size: 0.95rem; 
+            font-weight: 700;
+            transition: 0.3s; 
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.02);
+        }
+        .back-btn:hover { color: var(--accent-secondary); border-color: var(--accent-secondary); }
+
+        .management-panel {
+            background: rgba(20, 20, 31, 0.6);
+            backdrop-filter: blur(15px);
+            padding: 35px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .user-table th {
+            text-align: left;
+            color: var(--text-muted);
+            padding: 15px 10px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            border-bottom: 2px solid #252535;
+        }
+
+        .user-table td {
+            padding: 22px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .user-table tr:hover { background-color: rgba(255,255,255,0.01); }
+
+        .user-id { font-family: monospace; color: var(--accent-secondary); opacity: 0.7; font-size: 0.85rem; }
+        
+        .role-badge {
+            font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; letter-spacing: 0.5px;
+        }
+        .role-OWNER { background-color: rgba(224, 64, 251, 0.12); color: #e040fb; border: 1px solid rgba(224, 64, 251, 0.2); }
+        .role-PT { background-color: rgba(33, 150, 243, 0.12); color: #2196f3; border: 1px solid rgba(33, 150, 243, 0.2); }
+        .role-USER { background-color: rgba(3,218,198,0.12); color: var(--accent-secondary); border: 1px solid rgba(3,218,198,0.2); }
+
+        .exempt-notice { color: var(--text-muted); font-style: italic; font-size: 0.85rem; letter-spacing: 0.5px; }
+
+        .grid-mini-spec { font-size: 0.85rem; line-height: 1.5; color: var(--text-main); }
+        .grid-mini-spec span { color: var(--text-muted); font-size: 0.8rem; }
+
+        .action-group { display: flex; gap: 10px; }
+        .btn { padding: 8px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.3s; }
+        .btn-edit { background-color: transparent; border: 1px solid var(--accent-secondary); color: var(--accent-secondary); }
+        .btn-edit:hover { background-color: var(--accent-secondary); color: #0a0a0f; }
+        .btn-delete { background-color: transparent; border: 1px solid var(--danger); color: var(--danger); }
+        .btn-delete:hover { background-color: var(--danger); color: white; }
+
+        .modal {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(5,5,8,0.85); backdrop-filter: blur(12px);
+            justify-content: center; align-items: center; z-index: 2000;
+        }
+
+        .modal-content {
+            background-color: var(--panel-bg);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            border: 1px solid var(--glass-border);
+            border-top: 4px solid var(--accent-primary);
+            box-shadow: 0 0 50px rgba(187,134,252,0.15);
+        }
+
+        .modal-header { color: var(--accent-primary); font-size: 1.3rem; font-weight: 800; margin-bottom: 25px; }
+        .modal-grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 12px; background-color: #1b1b29; border: 1px solid rgba(255,255,255,0.06);
+            color: var(--text-main); border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus, .input-group select:focus { border-color: var(--accent-primary); background: #222233; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="admin-layout">
+    <header>
+        <h1 id="controlHeader">FITCREAPTION CONTROL CENTER</h1>
+        <a href="index.html" class="back-btn" onclick="localStorage.clear()">Güvenli Çıkış / Giriş Ekranı 🚪</a>
+    </header>
+
+    <div class="management-panel">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>NoSQL Object ID</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>Rol Yetkisi</th>
+                    <th>Kilo / Hedef</th>
+                    <th>Günlük Besin Durumu</th>
+                    <th>Vücut Ölçüleri (Canlı)</th>
+                    <th>Aksiyon</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">⚙️ Kullanıcı Veritabanı Detay Matrisi</div>
+        <input type="hidden" id="editId">
+        
+        <div class="modal-grid-inputs">
+            <div class="input-group"><label>Kullanıcı Adı</label><input type="text" id="editUsername"></div>
+            <div class="input-group"><label>E-Posta</label><input type="email" id="editEmail"></div>
+        </div>
+
+        <div class="modal-grid-inputs">
+            <div class="input-group">
+                <label>Yetki Rolü</label>
+                <select id="editRole" onchange="togglePhysicalModalFields()">
+                    <option value="USER">USER</option>
+                    <option value="PT">PT</option>
+                    <option value="OWNER">OWNER</option>
+                </select>
+            </div>
+            <div class="input-group"><label>Şifre Kriptosu</label><input type="password" id="editPassword" placeholder="Değişmeyecekse boş bırakın"></div>
+        </div>
+
+        <div id="modalPhysicalSection">
+            <h3 style="font-size: 0.9rem; color: var(--accent-secondary); margin: 15px 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; text-transform: uppercase;">📏 Fiziksel & Antropometrik Ölçüler</h3>
+            <div class="modal-grid-inputs">
+                <div class="input-group"><label>Mevcut Kilo (kg)</label><input type="number" step="0.1" id="editWeight"></div>
+                <div class="input-group"><label>Hedef Kilo (kg)</label><input type="number" id="editTarget"></div>
+            </div>
+            <div class="modal-grid-inputs">
+                <div class="input-group"><label>Biceps / Kol (cm)</label><input type="number" step="0.1" id="editArm"></div>
+                <div class="input-group"><label>Toraks / Göğüs (cm)</label><input type="number" step="0.1" id="editChest"></div>
+            </div>
+            <div class="modal-grid-inputs">
+                <div class="input-group"><label>Abdominal / Bel (cm)</label><input type="number" step="0.1" id="editWaist"></div>
+                <div class="input-group"><label>Boy Endeksi (cm)</label><input type="number" id="editHeight"></div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-edit" style="border: none; background: rgba(255,255,255,0.05); color: #fff;" onclick="closeModal()">İptal</button>
+            <button class="btn" style="background: linear-gradient(135deg, var(--accent-primary) 0%, #9965f4 100%); color: #fff;" onclick="submitEdit()">Matrise İşle</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const sessionRole = localStorage.getItem('userRole') || 'PT';
+    const sessionUser = localStorage.getItem('loggedUser') || 'Yönetici';
+
+    // Üst başlığı giren kişiye göre dinamik özelleştiriyoruz
+    document.getElementById('controlHeader').innerText = `FITCREAPTION CONTROL CENTER (${sessionRole}: ${sessionUser})`;
+    
+    // Eğer giren kişi USER rolündeyse (bir şekilde sızdıysa) veya PT ise panele geri dönüş linkini koru, çıkış yaptıysa temizle
+    if(sessionRole === 'USER') window.location.href = "dashboard.html";
+
+    async function loadUsers() {
+        try {
+            const response = await fetch('/api/users/admin/all');
+            const users = await response.json();
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                // KRİTİK FİLTRE: Gelen kayıt OWNER veya PT ise spor verilerini gizle!
+                const isManager = (user.role === 'OWNER' || user.role === 'PT');
+                
+                let weightRow = isManager ? `<span class="exempt-notice">Ölçüm Dışı</span>` : `<b>${user.weight} kg</b><br><span style="font-size:0.8rem; color:var(--accent-secondary);">Hedef: ${user.targetWeight}kg</span>`;
+                let macroRow = isManager ? `<span class="exempt-notice">Takip Dışı</span>` : `<div class="grid-mini-spec"><span>🔥 Kalori:</span> ${user.dailyCalorieIntake} kcal<br><span>🥩 Pro:</span> ${user.dailyProteinIntake}g | <span>🌾 Karb:</span> ${user.dailyCarbIntake}g</div>`;
+                
+                let bmiText = "--";
+                if(!isManager && user.weight && user.height) {
+                    bmiText = (user.weight / ((user.height / 100) * (user.height / 100))).toFixed(1);
+                }
+                let measureRow = isManager ? `<span class="exempt-notice">Yönetici Hesabı</span>` : `<div class="grid-mini-spec"><span>💪 Kol:</span> ${user.armMeasurement || 0} cm | <span>🛡️ Göğüs:</span> ${user.chestMeasurement || 0} cm<br><span>🔥 Bel:</span> ${user.waistMeasurement || 0} cm | <span>⚡ BMI:</span> <b style="color:var(--accent-primary)">${bmiText}</b></div>`;
+
+                // YETKİ BARİYERİ KONTROLÜ: Giren kişi PT (Hoca) ise SİLME BUTONUNU KİLİTLE!
+                let deleteBtnHtml = '';
+                if(sessionRole === 'OWNER') {
+                    deleteBtnHtml = `<button class="btn btn-delete" onclick="deleteUser('${user.id}')">Sil</button>`;
+                } else {
+                    deleteBtnHtml = `<button class="btn btn-delete" style="opacity:0.25; cursor:not-allowed;" disabled title="Eğitmenlerin silme yetkisi yoktur.">Sil</button>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="user-id">${user.id}</td>
+                    <td><strong>${user.username}</strong><br><span style="font-size:0.8rem; color:var(--text-muted);">${user.email || 'Mail Yok'}</span></td>
+                    <td><span class="role-badge role-${user.role}">${user.role}</span></td>
+                    <td>${weightRow}</td>
+                    <td>${macroRow}</td>
+                    <td>${measureRow}</td>
+                    <td class="action-group">
+                        <button class="btn btn-edit" onclick="openEditModal('${user.id}')">Düzenle</button>
+                        ${deleteBtnHtml}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (error) { console.error(error); }
+    }
+
+    function togglePhysicalModalFields() {
+        const currentRoleSelection = document.getElementById('editRole').value;
+        const section = document.getElementById('modalPhysicalSection');
+        if(currentRoleSelection === 'OWNER' || currentRoleSelection === 'PT') {
+            section.style.display = 'none';
+        } else {
+            section.style.display = 'block';
+        }
+    }
+
+    async function openEditModal(userId) {
+        const response = await fetch('/api/users/admin/all');
+        const users = await response.json();
+        const user = users.find(u => u.id === userId);
+
+        if(user) {
+            document.getElementById('editId').value = user.id;
+            document.getElementById('editUsername').value = user.username;
+            document.getElementById('editEmail').value = user.email || '';
+            document.getElementById('editRole').value = user.role;
+            
+            togglePhysicalModalFields();
+
+            if(user.role === 'USER') {
+                document.getElementById('editWeight').value = user.weight;
+                document.getElementById('editTarget').value = user.targetWeight;
+                document.getElementById('editHeight').value = user.height || 180;
+                document.getElementById('editArm').value = user.armMeasurement || 0;
+                document.getElementById('editChest').value = user.chestMeasurement || 0;
+                document.getElementById('editWaist').value = user.waistMeasurement || 0;
+            }
+
+            // PT KISITLAMASI: Hoca sisteme girdiyse rollerle oynayamasın (Kilit koyuyoruz)
+            if(sessionRole === 'PT') {
+                document.getElementById('editRole').disabled = true;
+            } else {
+                document.getElementById('editRole').disabled = false;
+            }
+            
+            document.getElementById('editPassword').value = '';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+    }
+
+    function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+    async function submitEdit() {
+        const id = document.getElementById('editId').value;
+        const selectedRole = document.getElementById('editRole').value;
+        
+        let updatedUser = {
+            username: document.getElementById('editUsername').value,
+            email: document.getElementById('editEmail').value,
+            role: selectedRole,
+            password: document.getElementById('editPassword').value
+        };
+
+        if(selectedRole === 'USER') {
+            updatedUser.weight = parseFloat(document.getElementById('editWeight').value);
+            updatedUser.targetWeight = parseInt(document.getElementById('editTarget').value);
+            updatedUser.height = parseInt(document.getElementById('editHeight').value);
+            updatedUser.armMeasurement = parseFloat(document.getElementById('editArm').value);
+            updatedUser.chestMeasurement = parseFloat(document.getElementById('editChest').value);
+            updatedUser.waistMeasurement = parseFloat(document.getElementById('editWaist').value);
+        }
+
+        const response = await fetch(`/api/users/admin/update/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(updatedUser)
+        });
+
+        if(response.ok) { closeModal(); loadUsers(); }
+    }
+
+    async function deleteUser(userId) {
+        if(confirm('Seçilen yönetici/üye kaydını NoSQL kümesinden tamamen silmek istediğinize emin misiniz?')) {
+            const response = await fetch(`/api/users/admin/delete/${userId}`, { method: 'DELETE' });
+            if(response.ok) loadUsers();
+        }
+    }
+
+    window.onload = loadUsers;
+</script>
+</body>
+</html>
